@@ -1,0 +1,6 @@
+{
+  "name": "Hopphat TechOps Pro",
+  "description": "Ứng dụng hiện trường kỹ thuật dịch vụ Công ty TNHH Thiết bị Công nghệ Hợp Phát — máy tách màu AMD, X-Ray, cân hút chân không và khí nén ACOMP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
