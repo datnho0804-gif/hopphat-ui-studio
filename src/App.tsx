@@ -37,6 +37,7 @@ import { BaseDocsView } from './components/BaseDocsView';
 import { MachineCatalogView } from './components/MachineCatalogView';
 import { CalibrationToolsView } from './components/CalibrationToolsView';
 import { FieldLabView, type EjectorPartsLogEntry } from './components/FieldLabView';
+import { ColorSorterSimulatorView } from './components/sorter3d/ColorSorterSimulatorView';
 import { FieldGuideView } from './components/FieldGuideView';
 import { SettingsSheet } from './components/SettingsSheet';
 
@@ -66,7 +67,7 @@ function HopphatLogoMark() {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [activeTab, setActiveTab] = useState<AppTab>('calibrate');
   const [darkMode, setDarkMode] = useState(false);
   const [isOfflineMode, setIsOfflineMode] = useState(true);
 
@@ -88,9 +89,9 @@ export default function App() {
 
   // Navigation context
   const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
-  const [calibrateSubView, setCalibrateSubView] = useState<'field_lab' | 'infra_qr'>(
-    'field_lab',
-  );
+  const [calibrateSubView, setCalibrateSubView] = useState<
+    'sim3d' | 'field_lab' | 'infra_qr'
+  >('sim3d');
   const [calibrationInitialFocus, setCalibrationInitialFocus] = useState<
     'infrastructure' | 'qr'
   >('infrastructure');
@@ -516,14 +517,20 @@ export default function App() {
           activeTab={activeTab}
           onSelectTab={(tab) => {
             if (tab !== 'machines') setSelectedMachineId(null);
-            if (tab === 'calibrate') setCalibrateSubView('field_lab');
+            if (tab === 'calibrate') setCalibrateSubView('sim3d');
             setActiveTab(tab);
           }}
           urgentDocsCount={urgentAdvancesCount}
         />
 
-        <main className="flex-1 min-w-0 px-4 pt-5 pb-[86px] lg:px-8 lg:py-7">
-          <div className="mx-auto max-w-5xl">
+        <main className="flex-1 min-w-0 px-3 sm:px-4 pt-4 pb-[86px] lg:px-6 lg:py-5">
+          <div
+            className={`mx-auto ${
+              activeTab === 'calibrate' && calibrateSubView === 'sim3d'
+                ? 'max-w-[1600px]'
+                : 'max-w-5xl'
+            }`}
+          >
             {activeTab === 'home' && (
               <DashboardView
                 technicianName="Nguyễn Minh Tuấn"
@@ -582,9 +589,20 @@ export default function App() {
               <div className="space-y-4">
                 <div
                   role="group"
-                  aria-label="Chuyển đổi Field Lab và Tính hạ tầng"
-                  className="inline-flex p-1 rounded-xl bg-white dark:bg-[#131c2e] border border-[#e5e9f0] dark:border-[#223047]"
+                  aria-label="Chuyển đổi Mô phỏng 3D HMI, Field Lab và Tính hạ tầng"
+                  className="inline-flex flex-wrap p-1 rounded-xl bg-white dark:bg-[#131c2e] border border-[#e5e9f0] dark:border-[#223047] gap-1"
                 >
+                  <button
+                    type="button"
+                    onClick={() => setCalibrateSubView('sim3d')}
+                    className={`min-h-[40px] px-3.5 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                      calibrateSubView === 'sim3d'
+                        ? 'bg-[#0f172a] text-white dark:bg-[#f1f5f9] dark:text-[#0f172a]'
+                        : 'text-[#556378] dark:text-[#94a3b8] hover:text-[#0f172a] dark:hover:text-[#f1f5f9]'
+                    }`}
+                  >
+                    Mô phỏng 3D + HMI
+                  </button>
                   <button
                     type="button"
                     onClick={() => setCalibrateSubView('field_lab')}
@@ -609,7 +627,9 @@ export default function App() {
                   </button>
                 </div>
 
-                {calibrateSubView === 'field_lab' ? (
+                {calibrateSubView === 'sim3d' ? (
+                  <ColorSorterSimulatorView />
+                ) : calibrateSubView === 'field_lab' ? (
                   <FieldLabView
                     defaultMachineCode={baseDocsDefaultMachine}
                     partsLogs={ejectorPartsLogs}
